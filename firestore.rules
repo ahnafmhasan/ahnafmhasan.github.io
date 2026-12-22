@@ -1,0 +1,458 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'ahnafhasan2006@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidDeckId(deckId) {
+      return deckId in [
+        'badge-gym',
+        'skills',
+        'education',
+        'guild-hall',
+        'cad-lab',
+        'robotics-workshop',
+        'art-studio',
+        'media-vault',
+        'favorite-artworks',
+        'photography',
+        'custom-segment'
+      ];
+    }
+
+    function isValidAccentTone(tone) {
+      return tone in ['slate', 'cyan', 'violet', 'emerald', 'amber', 'rose'];
+    }
+
+    function isValidTags(tags) {
+      return tags is list &&
+        tags.size() <= 8 &&
+        (tags.size() == 0 || (tags[0] is string && tags[0].size() <= 40));
+    }
+
+    function isValidGalleryImages(images) {
+      return images is list &&
+        images.size() <= 24 &&
+        (images.size() == 0 || (images[0] is string && images[0].size() <= 600));
+    }
+
+    function isValidSpecs(specs) {
+      return specs is list &&
+        specs.size() <= 8 &&
+        (specs.size() == 0 || (
+          specs[0] is map &&
+          specs[0].keys().hasAll(['label', 'value']) &&
+          specs[0].keys().hasOnly(['label', 'value']) &&
+          specs[0].label is string && specs[0].label.size() <= 60 &&
+          specs[0].value is string && specs[0].value.size() <= 120
+        ));
+    }
+
+    function isValidPortfolioCard(data) {
+      return data.keys().hasAll([
+          'deckId', 'title', 'subtitle', 'summary', 'details', 'imageUrl',
+          'category', 'tags', 'specs', 'externalUrl', 'externalLabel',
+          'accentTone', 'order', 'ownerId', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'deckId', 'title', 'subtitle', 'summary', 'details', 'imageUrl',
+          'galleryImages', 'category', 'tags', 'specs', 'externalUrl',
+          'externalLabel', 'accentTone', 'order', 'ownerId', 'createdAt',
+          'updatedAt'
+        ]) &&
+        data.deckId is string && isValidDeckId(data.deckId) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.subtitle is string && data.subtitle.size() <= 140 &&
+        data.summary is string && data.summary.size() <= 400 &&
+        data.details is string && data.details.size() <= 2400 &&
+        data.imageUrl is string && data.imageUrl.size() <= 600 &&
+        (!('galleryImages' in data) || isValidGalleryImages(data.galleryImages)) &&
+        data.category is string && data.category.size() <= 40 &&
+        isValidTags(data.tags) &&
+        isValidSpecs(data.specs) &&
+        data.externalUrl is string && data.externalUrl.size() <= 500 &&
+        data.externalLabel is string && data.externalLabel.size() <= 60 &&
+        data.accentTone is string && isValidAccentTone(data.accentTone) &&
+        data.order is number && data.order >= 0 && data.order <= 999 &&
+        isValidId(data.ownerId) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSettings(data) {
+      return data.keys().hasAll(['cloudName', 'uploadPreset', 'updatedBy', 'updatedAt']) &&
+        data.keys().hasOnly(['cloudName', 'uploadPreset', 'updatedBy', 'updatedAt']) &&
+        data.cloudName is string && data.cloudName.size() <= 120 &&
+        data.uploadPreset is string && data.uploadPreset.size() <= 120 &&
+        isValidId(data.updatedBy) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidProfileLinks(data) {
+      return data.keys().hasAll(['behance', 'grabcad', 'updatedBy', 'updatedAt']) &&
+        data.keys().hasOnly(['behance', 'grabcad', 'updatedBy', 'updatedAt']) &&
+        data.behance is string && data.behance.size() <= 400 &&
+        data.grabcad is string && data.grabcad.size() <= 400 &&
+        isValidId(data.updatedBy) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidHubOptionOverride(opt) {
+      return opt is map &&
+        opt.keys().hasAll(['pillLabel', 'leadStatement', 'supportingStatement', 'accentTone']) &&
+        opt.keys().hasOnly(['pillLabel', 'leadStatement', 'supportingStatement', 'accentTone']) &&
+        opt.pillLabel is string && opt.pillLabel.size() >= 1 && opt.pillLabel.size() <= 60 &&
+        opt.leadStatement is string && opt.leadStatement.size() >= 1 && opt.leadStatement.size() <= 180 &&
+        opt.supportingStatement is string && opt.supportingStatement.size() <= 240 &&
+        opt.accentTone is string && isValidAccentTone(opt.accentTone);
+    }
+
+    function isValidHubCards(data) {
+      return data.keys().hasAll([
+          'opt_credentials', 'opt_skills', 'opt_cad_lab', 'opt_robotics',
+          'opt_media_artworks', 'opt_media_movies', 'opt_media_books',
+          'opt_media_games', 'opt_media_videos', 'updatedBy', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'opt_credentials', 'opt_skills', 'opt_badges', 'opt_cad_lab', 'opt_robotics',
+          'opt_media_artworks', 'opt_media_movies', 'opt_media_books',
+          'opt_media_games', 'opt_media_videos', 'updatedBy', 'updatedAt'
+        ]) &&
+        isValidHubOptionOverride(data.opt_credentials) &&
+        isValidHubOptionOverride(data.opt_skills) &&
+        (!('opt_badges' in data) || isValidHubOptionOverride(data.opt_badges)) &&
+        isValidHubOptionOverride(data.opt_cad_lab) &&
+        isValidHubOptionOverride(data.opt_robotics) &&
+        isValidHubOptionOverride(data.opt_media_artworks) &&
+        isValidHubOptionOverride(data.opt_media_movies) &&
+        isValidHubOptionOverride(data.opt_media_books) &&
+        isValidHubOptionOverride(data.opt_media_games) &&
+        isValidHubOptionOverride(data.opt_media_videos) &&
+        isValidId(data.updatedBy) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPortfolioMenuCard(card) {
+      return card is map &&
+        card.keys().hasAll(['title', 'kicker', 'description', 'accentTone']) &&
+        card.keys().hasOnly(['title', 'kicker', 'description', 'accentTone']) &&
+        card.title is string && card.title.size() >= 1 && card.title.size() <= 60 &&
+        card.kicker is string && card.kicker.size() <= 100 &&
+        card.description is string && card.description.size() <= 260 &&
+        card.accentTone is string && isValidAccentTone(card.accentTone);
+    }
+
+    function isValidPortfolioMenu(data) {
+      return data.keys().hasAll([
+          'eyebrow', 'heading', 'subheading',
+          'dir_credentials_skills', 'dir_education', 'dir_experiences',
+          'dir_projects', 'dir_designs', 'dir_favorite_media',
+          'updatedBy', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'eyebrow', 'heading', 'subheading',
+          'dir_credentials_skills', 'dir_education', 'dir_experiences',
+          'dir_projects', 'dir_designs', 'dir_favorite_media',
+          'updatedBy', 'updatedAt'
+        ]) &&
+        data.eyebrow is string && data.eyebrow.size() <= 100 &&
+        data.heading is string && data.heading.size() >= 1 && data.heading.size() <= 80 &&
+        data.subheading is string && data.subheading.size() <= 280 &&
+        isValidPortfolioMenuCard(data.dir_credentials_skills) &&
+        isValidPortfolioMenuCard(data.dir_education) &&
+        isValidPortfolioMenuCard(data.dir_experiences) &&
+        isValidPortfolioMenuCard(data.dir_projects) &&
+        isValidPortfolioMenuCard(data.dir_designs) &&
+        isValidPortfolioMenuCard(data.dir_favorite_media) &&
+        isValidId(data.updatedBy) &&
+        data.updatedAt is timestamp;
+    }
+
+    match /cards/{cardId} {
+      allow get: if isValidId(cardId);
+      allow list: if request.query.limit <= 120;
+
+      allow create: if isSignedIn() &&
+        isValidId(cardId) &&
+        isValidPortfolioCard(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isOwner();
+
+      allow update: if isSignedIn() &&
+        isValidId(cardId) &&
+        isValidPortfolioCard(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'deckId', 'title', 'subtitle', 'summary', 'details', 'imageUrl',
+          'galleryImages', 'category', 'tags', 'specs', 'externalUrl',
+          'externalLabel', 'accentTone', 'order', 'updatedAt'
+        ]) &&
+        isOwner();
+
+      allow delete: if isSignedIn() && isValidId(cardId) && isOwner();
+    }
+
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId) && (
+        (settingId == 'cloudinary' && isSignedIn() && isOwner()) ||
+        settingId in ['profiles', 'hubCards', 'portfolioMenu']
+      );
+      allow list: if false;
+
+      allow create: if isSignedIn() &&
+        isValidId(settingId) && (
+          (settingId == 'cloudinary' &&
+            isValidSettings(incoming()) &&
+            incoming().updatedBy == request.auth.uid &&
+            incoming().updatedAt == request.time) ||
+          (settingId == 'profiles' &&
+            isValidProfileLinks(incoming()) &&
+            incoming().updatedBy == request.auth.uid &&
+            incoming().updatedAt == request.time) ||
+          (settingId == 'hubCards' &&
+            isValidHubCards(incoming()) &&
+            incoming().updatedBy == request.auth.uid &&
+            incoming().updatedAt == request.time) ||
+          (settingId == 'portfolioMenu' &&
+            isValidPortfolioMenu(incoming()) &&
+            incoming().updatedBy == request.auth.uid &&
+            incoming().updatedAt == request.time)
+        ) &&
+        isOwner();
+
+      allow update: if isSignedIn() &&
+        isValidId(settingId) && (
+          (settingId == 'cloudinary' &&
+            isValidSettings(incoming()) &&
+            incoming().updatedBy == request.auth.uid &&
+            incoming().updatedAt == request.time &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'cloudName', 'uploadPreset', 'updatedBy', 'updatedAt'
+            ])) ||
+          (settingId == 'profiles' &&
+            isValidProfileLinks(incoming()) &&
+            incoming().updatedBy == request.auth.uid &&
+            incoming().updatedAt == request.time &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'behance', 'grabcad', 'updatedBy', 'updatedAt'
+            ])) ||
+          (settingId == 'hubCards' &&
+            isValidHubCards(incoming()) &&
+            incoming().updatedBy == request.auth.uid &&
+            incoming().updatedAt == request.time &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'opt_credentials', 'opt_skills', 'opt_badges', 'opt_cad_lab', 'opt_robotics',
+              'opt_media_collection', 'opt_media_artworks', 'opt_media_movies',
+              'opt_media_books', 'opt_media_games', 'opt_media_videos',
+              'updatedBy', 'updatedAt'
+            ])) ||
+          (settingId == 'portfolioMenu' &&
+            isValidPortfolioMenu(incoming()) &&
+            incoming().updatedBy == request.auth.uid &&
+            incoming().updatedAt == request.time &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'eyebrow', 'heading', 'subheading',
+              'dir_credentials_skills', 'dir_education', 'dir_experiences',
+              'dir_projects', 'dir_designs', 'dir_favorite_media',
+              'updatedBy', 'updatedAt'
+            ]))
+        ) &&
+        isOwner();
+
+      allow delete: if false;
+    }
+
+    function isValidSegmentScope(scope) {
+      return scope in [
+        'portfolio',
+        'hub-credentials',
+        'hub-projects',
+        'hub-favorite-media',
+        'skills',
+        'education',
+        'guild-hall',
+        'art-studio',
+        'photography'
+      ];
+    }
+
+    function isValidSegmentLayout(layout) {
+      return layout in ['showcase', 'gallery', 'list', 'timeline'];
+    }
+
+    function isValidCustomSegment(data) {
+      return data.keys().hasAll([
+          'scope', 'title', 'headline', 'description', 'layout',
+          'accentTone', 'order', 'ownerId', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'scope', 'title', 'headline', 'description', 'layout',
+          'accentTone', 'order', 'ownerId', 'createdAt', 'updatedAt'
+        ]) &&
+        data.scope is string && isValidSegmentScope(data.scope) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 60 &&
+        data.headline is string && data.headline.size() <= 180 &&
+        data.description is string && data.description.size() <= 260 &&
+        data.layout is string && isValidSegmentLayout(data.layout) &&
+        data.accentTone is string && isValidAccentTone(data.accentTone) &&
+        data.order is number && data.order >= 0 && data.order <= 999 &&
+        isValidId(data.ownerId) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPageSubtext(data) {
+      return data.keys().hasAll(['text', 'updatedBy', 'updatedAt']) &&
+        data.keys().hasOnly(['text', 'updatedBy', 'updatedAt']) &&
+        data.text is string && data.text.size() <= 500 &&
+        isValidId(data.updatedBy) &&
+        data.updatedAt is timestamp;
+    }
+
+    match /customSegments/{segmentId} {
+      allow get: if isValidId(segmentId);
+      allow list: if request.query.limit <= 100;
+
+      allow create: if isSignedIn() &&
+        isValidId(segmentId) &&
+        isValidCustomSegment(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isOwner();
+
+      allow update: if isSignedIn() &&
+        isValidId(segmentId) &&
+        isValidCustomSegment(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'scope', 'title', 'headline', 'description', 'layout',
+          'accentTone', 'order', 'updatedAt'
+        ]) &&
+        isOwner();
+
+      allow delete: if isSignedIn() && isValidId(segmentId) && isOwner();
+    }
+
+    match /pageSubtexts/{pageKey} {
+      allow get: if isValidId(pageKey);
+      allow list: if request.query.limit <= 60;
+
+      allow create: if isSignedIn() &&
+        isValidId(pageKey) &&
+        isValidPageSubtext(incoming()) &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        isOwner();
+
+      allow update: if isSignedIn() &&
+        isValidId(pageKey) &&
+        isValidPageSubtext(incoming()) &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'text', 'updatedBy', 'updatedAt'
+        ]) &&
+        isOwner();
+
+      allow delete: if isSignedIn() && isValidId(pageKey) && isOwner();
+    }
+
+    function isValidHubOptionKey(optionKey) {
+      return optionKey in [
+        'opt_credentials',
+        'opt_skills',
+        'opt_badges',
+        'opt_cad_lab',
+        'opt_robotics',
+        'opt_media_artworks',
+        'opt_media_movies',
+        'opt_media_books',
+        'opt_media_games',
+        'opt_media_videos'
+      ];
+    }
+
+    function isValidHubCardOverrideDoc(data) {
+      return data.keys().hasAll([
+          'pillLabel', 'leadStatement', 'supportingStatement', 'accentTone', 'updatedBy', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'pillLabel', 'leadStatement', 'supportingStatement', 'accentTone', 'updatedBy', 'updatedAt'
+        ]) &&
+        data.pillLabel is string && data.pillLabel.size() >= 1 && data.pillLabel.size() <= 60 &&
+        data.leadStatement is string && data.leadStatement.size() >= 1 && data.leadStatement.size() <= 180 &&
+        data.supportingStatement is string && data.supportingStatement.size() <= 240 &&
+        data.accentTone is string && isValidAccentTone(data.accentTone) &&
+        isValidId(data.updatedBy) &&
+        data.updatedAt is timestamp;
+    }
+
+    match /hubCardOverrides/{optionKey} {
+      allow get: if isValidId(optionKey);
+      allow list: if request.query.limit <= 30;
+
+      allow create: if isSignedIn() &&
+        isValidId(optionKey) &&
+        isValidHubOptionKey(optionKey) &&
+        isValidHubCardOverrideDoc(incoming()) &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        isOwner();
+
+      allow update: if isSignedIn() &&
+        isValidId(optionKey) &&
+        isValidHubOptionKey(optionKey) &&
+        isValidHubCardOverrideDoc(incoming()) &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'pillLabel', 'leadStatement', 'supportingStatement', 'accentTone', 'updatedBy', 'updatedAt'
+        ]) &&
+        isOwner();
+
+      allow delete: if isSignedIn() && isValidId(optionKey) && isOwner();
+    }
+
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && isValidId(adminUid) && request.auth.uid == adminUid;
+      allow list, create, update, delete: if false;
+    }
+  }
+}

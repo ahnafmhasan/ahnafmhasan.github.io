@@ -1,0 +1,70 @@
+{
+  "mapImage": "/assets/maps/town-map.png",
+  "fallbackMapImage": "/assets/maps/[022] website.jpg",
+  "overheadImage": "/assets/maps/overhead.png",
+  "width": 1600,
+  "height": 1120,
+  "tileSize": 32,
+  "spawn": {
+    "x": 800,
+    "y": 600
+  },
+  "collisions": [
+    { "x": 160, "y": 140, "w": 240, "h": 150, "label": "Credentials Building" },
+    { "x": 680, "y": 130, "w": 240, "h": 150, "label": "Experiences Building" },
+    { "x": 1200, "y": 140, "w": 240, "h": 150, "label": "CAD Lab Building" },
+    { "x": 160, "y": 720, "w": 240, "h": 150, "label": "Robotics Building" },
+    { "x": 680, "y": 730, "w": 240, "h": 150, "label": "Designs Building" },
+    { "x": 1200, "y": 720, "w": 240, "h": 150, "label": "Favorite Media Vault Building" }
+  ],
+  "doorways": [
+    {
+      "deckId": "badge-gym",
+      "name": "Credentials",
+      "subtitle": "Verified Certifications",
+      "x": 280,
+      "y": 318,
+      "radius": 68
+    },
+    {
+      "deckId": "guild-hall",
+      "name": "Experiences",
+      "subtitle": "Club Leadership & Debate",
+      "x": 800,
+      "y": 308,
+      "radius": 68
+    },
+    {
+      "deckId": "cad-lab",
+      "name": "CAD Lab",
+      "subtitle": "SOLIDWORKS · Onshape · Ansys",
+      "x": 1320,
+      "y": 318,
+      "radius": 68
+    },
+    {
+      "deckId": "robotics-workshop",
+      "name": "Robotics",
+      "subtitle": "Autonomous Bots & Mechatronics",
+      "x": 280,
+      "y": 900,
+      "radius": 68
+    },
+    {
+      "deckId": "art-studio",
+      "name": "Designs",
+      "subtitle": "Digital Illustrations & RPG Maps",
+      "x": 800,
+      "y": 910,
+      "radius": 68
+    },
+    {
+      "deckId": "media-vault",
+      "name": "Favorite Media Vault",
+      "subtitle": "Books, Movies & Games",
+      "x": 1320,
+      "y": 900,
+      "radius": 68
+    }
+  ]
+}

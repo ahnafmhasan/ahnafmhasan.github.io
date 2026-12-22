@@ -1,0 +1,279 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@font-face {
+  font-family: "Paris 2024 Variable";
+  src: url("/fonts/Paris2024-Variable.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Hindenburg Condensed";
+  src:
+    url("/fonts/HindenburgCondensedItalic.woff2") format("woff2"),
+    url("/fonts/HindenburgCondensedItalic.woff") format("woff"),
+    url("/fonts/HindenburgCondensedItalic.ttf") format("truetype"),
+    url("/fonts/HindenburgCondensed-Italic.ttf") format("truetype"),
+    url("/fonts/Hindenburg-Condensed-Italic.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+@theme {
+  --font-display: "Paris 2024 Variable", "Poppins", sans-serif;
+  --font-sans: "Poppins", sans-serif;
+  --font-numeral: "Hindenburg Condensed", "Barlow Condensed", sans-serif;
+  --color-obsidian: #05070e;
+  --color-offwhite: #f4f6fb;
+  --color-ink: #0f172a;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    overflow-x: clip;
+  }
+
+  html,
+  body,
+  #root {
+    min-height: 100dvh;
+    background-color: #f5f7fa;
+    color: #0f172a;
+    font-family: "Poppins", sans-serif;
+    text-transform: none;
+  }
+
+  body {
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: "Paris 2024 Variable", "Poppins", sans-serif;
+    text-transform: none;
+  }
+
+  button,
+  a {
+    text-transform: none;
+  }
+}
+
+/* Full-height Condensed Italic Watermark List Numerals */
+.watermark-numeral-box {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 9.5rem;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  container-type: size;
+  z-index: 0;
+}
+
+.watermark-numeral-box--compact {
+  width: 4.5rem;
+}
+
+.watermark-numeral-glyph {
+  font-family: "Hindenburg Condensed", "Barlow Condensed", sans-serif;
+  font-style: italic;
+  font-weight: 800;
+  line-height: 0.78;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+  font-size: 5.5rem;
+  font-size: clamp(2.15rem, 122cqh, 8.25rem);
+  padding-left: 0.25rem;
+  padding-right: 0.35rem;
+  transform: translateY(-0.02em) scaleY(1.06);
+  transform-origin: center left;
+  white-space: nowrap;
+}
+
+.watermark-numeral-box--compact .watermark-numeral-glyph {
+  font-size: 2.35rem;
+  font-size: clamp(1.85rem, 124cqh, 3.25rem);
+  padding-left: 0.12rem;
+  padding-right: 0.25rem;
+}
+
+@media (max-width: 639px) {
+  .watermark-numeral-box {
+    width: 4.25rem;
+  }
+  .watermark-numeral-glyph {
+    font-size: clamp(1.75rem, 58cqh, 3.35rem);
+  }
+}
+
+/* Modal & Intro Pill Primitives */
+.glass-pill {
+  background: linear-gradient(135deg, rgba(64, 116, 188, 0.26), rgba(88, 66, 168, 0.22));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(186, 224, 255, 0.28);
+  border-radius: 999px;
+  transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-pill:hover {
+  filter: brightness(1.16);
+  border-color: rgba(255, 255, 255, 0.48);
+  transform: translateY(-1px);
+}
+
+.glass-icon-btn {
+  width: 42px;
+  height: 42px;
+  background: linear-gradient(135deg, rgba(64, 116, 188, 0.28), rgba(88, 66, 168, 0.24));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(186, 224, 255, 0.28);
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-icon-btn:hover {
+  filter: brightness(1.18);
+  border-color: rgba(255, 255, 255, 0.48);
+  transform: translateY(-1px);
+}
+
+.glass-modal {
+  background: linear-gradient(
+    155deg,
+    rgba(24, 42, 82, 0.94) 0%,
+    rgba(22, 26, 58, 0.95) 52%,
+    rgba(28, 19, 54, 0.96) 100%
+  );
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(168, 214, 255, 0.28);
+  border-radius: 24px;
+  box-shadow: 0 26px 76px rgba(0, 0, 0, 0.52), 0 0 40px rgba(96, 165, 250, 0.16);
+}
+
+.pixelated {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+@keyframes floatGrounded {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes shadowPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(0.88);
+    opacity: 0.36;
+  }
+}
+
+.animate-float-grounded {
+  animation: floatGrounded 4.2s ease-in-out infinite;
+}
+
+.animate-shadow-pulse {
+  animation: shadowPulse 4.2s ease-in-out infinite;
+}
+
+/* Minimalist Slate Scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(15, 44, 138, 0.22) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+  margin-block: 14px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: linear-gradient(
+    180deg,
+    rgba(15, 44, 138, 0.24) 0%,
+    rgba(15, 44, 138, 0.12) 100%
+  );
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(
+    180deg,
+    rgba(11, 51, 166, 0.42) 0%,
+    rgba(11, 51, 166, 0.24) 100%
+  );
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-thumb:active {
+  background: rgba(11, 51, 166, 0.56);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Subtle horizontal scrollbar hiding for quick-jump footer row */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-grounded,
+  .animate-shadow-pulse {
+    animation: none;
+  }
+}

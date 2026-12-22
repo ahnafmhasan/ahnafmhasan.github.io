@@ -1,0 +1,388 @@
+{
+  "entities": {
+    "PortfolioCard": {
+      "title": "PortfolioCard",
+      "description": "A collectible card belonging to one of the six interactive portfolio decks.",
+      "type": "object",
+      "properties": {
+        "deckId": {
+          "type": "string",
+          "enum": [
+            "badge-gym",
+            "skills",
+            "education",
+            "guild-hall",
+            "cad-lab",
+            "robotics-workshop",
+            "art-studio",
+            "media-vault",
+            "favorite-artworks",
+            "photography",
+            "custom-segment"
+          ],
+          "description": "Portfolio section identifier."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Primary title displayed on the collectible card."
+        },
+        "subtitle": {
+          "type": "string",
+          "maxLength": 140,
+          "description": "Concise secondary line such as issuing body, role, or software stack."
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "Short summary rendered on the card front."
+        },
+        "details": {
+          "type": "string",
+          "maxLength": 2400,
+          "description": "Full project or role description shown in the card detail modal."
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 600,
+          "description": "Cloudinary HTTPS URL or local /assets/... path."
+        },
+        "galleryImages": {
+          "type": "array",
+          "description": "Optional list of up to 24 additional full-resolution artwork URLs for Behance-style multi-image design projects."
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Optional Media Vault filter category (Books, Movies, Games) or deck sub-label."
+        },
+        "tags": {
+          "type": "array",
+          "description": "Up to 8 short software or skill metadata labels."
+        },
+        "specs": {
+          "type": "array",
+          "description": "Up to 8 technical spec label/value maps."
+        },
+        "externalUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional external verification, repository, or showcase URL."
+        },
+        "externalLabel": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Label for the external action link."
+        },
+        "accentTone": {
+          "type": "string",
+          "enum": ["slate", "cyan", "violet", "emerald", "amber", "rose"],
+          "description": "Subtle holographic rim tint for the card."
+        },
+        "order": {
+          "type": "number",
+          "description": "Display sort index inside the deck."
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owner who created this card."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of document creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last modification."
+        }
+      },
+      "required": [
+        "deckId",
+        "title",
+        "subtitle",
+        "summary",
+        "details",
+        "imageUrl",
+        "category",
+        "tags",
+        "specs",
+        "externalUrl",
+        "externalLabel",
+        "accentTone",
+        "order",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AppSettings": {
+      "title": "AppSettings",
+      "description": "Owner-only Cloudinary upload configuration, readable and writable strictly by the verified owner.",
+      "type": "object",
+      "properties": {
+        "cloudName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "uploadPreset": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["cloudName", "uploadPreset", "updatedBy", "updatedAt"]
+    },
+    "ProfileLinksSettings": {
+      "title": "ProfileLinksSettings",
+      "description": "Public portfolio links for Behance and GrabCAD profiles.",
+      "type": "object",
+      "properties": {
+        "behance": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "grabcad": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["behance", "grabcad", "updatedBy", "updatedAt"]
+    },
+    "HubCardsSettings": {
+      "title": "HubCardsSettings",
+      "description": "Owner-editable titles, descriptions, and themes for all hub cards including Credentials segments and Favorite Media sections.",
+      "type": "object",
+      "properties": {
+        "opt_credentials": { "type": "object" },
+        "opt_skills": { "type": "object" },
+        "opt_badges": { "type": "object" },
+        "opt_cad_lab": { "type": "object" },
+        "opt_robotics": { "type": "object" },
+        "opt_media_artworks": { "type": "object" },
+        "opt_media_movies": { "type": "object" },
+        "opt_media_books": { "type": "object" },
+        "opt_media_games": { "type": "object" },
+        "opt_media_videos": { "type": "object" },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "opt_credentials",
+        "opt_skills",
+        "opt_cad_lab",
+        "opt_robotics",
+        "opt_media_artworks",
+        "opt_media_movies",
+        "opt_media_books",
+        "opt_media_games",
+        "opt_media_videos",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "PortfolioMenuSettings": {
+      "title": "PortfolioMenuSettings",
+      "description": "Owner-editable header and six directory card texts for the Explore Portfolio menu.",
+      "type": "object",
+      "properties": {
+        "eyebrow": { "type": "string", "maxLength": 100 },
+        "heading": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "subheading": { "type": "string", "maxLength": 280 },
+        "dir_credentials_skills": { "type": "object" },
+        "dir_education": { "type": "object" },
+        "dir_experiences": { "type": "object" },
+        "dir_projects": { "type": "object" },
+        "dir_designs": { "type": "object" },
+        "dir_favorite_media": { "type": "object" },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "eyebrow",
+        "heading",
+        "subheading",
+        "dir_credentials_skills",
+        "dir_education",
+        "dir_experiences",
+        "dir_projects",
+        "dir_designs",
+        "dir_favorite_media",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Explicit owner UID allowlist document.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["owner"]
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        }
+      },
+      "required": ["role", "email"]
+    },
+    "CustomSegment": {
+      "title": "CustomSegment",
+      "description": "Owner-created custom portfolio segment or sub-section attached to any hub, directory, or page.",
+      "type": "object",
+      "properties": {
+        "scope": {
+          "type": "string",
+          "enum": [
+            "portfolio",
+            "hub-credentials",
+            "hub-projects",
+            "hub-favorite-media",
+            "skills",
+            "education",
+            "guild-hall",
+            "art-studio",
+            "photography"
+          ]
+        },
+        "title": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "headline": { "type": "string", "maxLength": 180 },
+        "description": { "type": "string", "maxLength": 260 },
+        "layout": {
+          "type": "string",
+          "enum": ["showcase", "gallery", "list", "timeline"]
+        },
+        "accentTone": {
+          "type": "string",
+          "enum": ["slate", "cyan", "violet", "emerald", "amber", "rose"]
+        },
+        "order": { "type": "number" },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "scope",
+        "title",
+        "headline",
+        "description",
+        "layout",
+        "accentTone",
+        "order",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PageSubtext": {
+      "title": "PageSubtext",
+      "description": "Owner-editable subtext description for any hub or portfolio sub-page.",
+      "type": "object",
+      "properties": {
+        "text": { "type": "string", "maxLength": 500 },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["text", "updatedBy", "updatedAt"]
+    },
+    "HubCardOverrideDoc": {
+      "title": "HubCardOverrideDoc",
+      "description": "Owner-editable title, headline, supporting text, and accent tone for an individual hub card.",
+      "type": "object",
+      "properties": {
+        "pillLabel": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "leadStatement": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "supportingStatement": { "type": "string", "maxLength": 240 },
+        "accentTone": {
+          "type": "string",
+          "enum": ["slate", "cyan", "violet", "emerald", "amber", "rose"]
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "pillLabel",
+        "leadStatement",
+        "supportingStatement",
+        "accentTone",
+        "updatedBy",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/cards/{cardId}": {
+      "schema": { "$ref": "#/entities/PortfolioCard" },
+      "description": "Public read-only portfolio cards across all decks; write access strictly locked to the verified owner."
+    },
+    "/customSegments/{segmentId}": {
+      "schema": { "$ref": "#/entities/CustomSegment" },
+      "description": "Owner-created custom segments displayed across portfolio hubs and sub-pages."
+    },
+    "/pageSubtexts/{pageKey}": {
+      "schema": { "$ref": "#/entities/PageSubtext" },
+      "description": "Publicly readable page subtexts managed exclusively by the verified owner."
+    },
+    "/hubCardOverrides/{optionKey}": {
+      "schema": { "$ref": "#/entities/HubCardOverrideDoc" },
+      "description": "Publicly readable per-card hub overrides managed exclusively by the verified owner."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/AppSettings" },
+      "description": "Owner-managed non-secret Cloudinary unsigned upload settings."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Optional UID allowlist checked alongside the bootstrapped verified owner email."
+    }
+  }
+}
