@@ -5,7 +5,8 @@ interface Stage0IntroProps {
   darkraiPreviewUrl?: string | null;
 }
 
-const TOTAL_DURATION_MS = 4500;
+const PLAYBACK_SPEED = 1.5;
+const TOTAL_DURATION_MS = 4500 / PLAYBACK_SPEED; // 3000ms (1.5x faster)
 
 interface SparkParticle {
   id: number;
@@ -133,7 +134,7 @@ export function Stage0Intro({ onComplete, darkraiPreviewUrl }: Stage0IntroProps)
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) {
-      const quickTimer = window.setTimeout(finishIntro, 650);
+      const quickTimer = window.setTimeout(finishIntro, Math.round(650 / PLAYBACK_SPEED));
       return () => window.clearTimeout(quickTimer);
     }
 
@@ -166,7 +167,7 @@ export function Stage0Intro({ onComplete, darkraiPreviewUrl }: Stage0IntroProps)
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const t = elapsedMs / 1000; // 0.0 -> 4.5s
+  const t = (elapsedMs * PLAYBACK_SPEED) / 1000; // 0.0 -> 4.5s timeline played at 1.5x speed
 
   // Phase 1 (0.0s - 1.0s): Gravity drop + two crisp bounces onto pixel shadow
   let ballDropY = 0;

@@ -372,6 +372,402 @@ function drawIceBackdropAndFrost(
   ctx.restore();
 }
 
+function drawLilyLeaf(
+  ctx: CanvasRenderingContext2D,
+  baseX: number,
+  baseY: number,
+  angle: number,
+  length: number,
+  bend: number,
+  halfWidth: number,
+  alpha: number
+) {
+  const tipX = baseX + Math.cos(angle) * length;
+  const tipY = baseY + Math.sin(angle) * length;
+  const nx = -Math.sin(angle);
+  const ny = Math.cos(angle);
+  const midX = (baseX + tipX) * 0.5 + nx * bend;
+  const midY = (baseY + tipY) * 0.5 + ny * bend;
+
+  const grad = ctx.createLinearGradient(baseX, baseY, tipX, tipY);
+  grad.addColorStop(0, `rgba(74, 122, 118, ${alpha * 0.92})`);
+  grad.addColorStop(0.55, `rgba(116, 162, 156, ${alpha * 0.85})`);
+  grad.addColorStop(1, `rgba(176, 212, 214, ${alpha * 0.72})`);
+
+  ctx.save();
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.moveTo(baseX, baseY);
+  ctx.quadraticCurveTo(midX + nx * halfWidth, midY + ny * halfWidth, tipX, tipY);
+  ctx.quadraticCurveTo(midX - nx * halfWidth, midY - ny * halfWidth, baseX, baseY);
+  ctx.closePath();
+  ctx.fill();
+
+  // Subtle pale center rib vein
+  ctx.strokeStyle = `rgba(232, 246, 244, ${alpha * 0.58})`;
+  ctx.lineWidth = 0.7;
+  ctx.beginPath();
+  ctx.moveTo(baseX, baseY);
+  ctx.quadraticCurveTo(midX, midY, tipX, tipY);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawLilyBud(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  angle: number,
+  scale: number,
+  alpha: number
+) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+
+  // Soft shadow
+  ctx.fillStyle = `rgba(88, 138, 192, ${alpha * 0.22})`;
+  ctx.beginPath();
+  ctx.ellipse(0.8, 1.5, 4.2 * scale, 9.5 * scale, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Ivory-ice tapered bud
+  const grad = ctx.createLinearGradient(0, 8 * scale, 0, -10 * scale);
+  grad.addColorStop(0, `rgba(190, 218, 224, ${alpha})`);
+  grad.addColorStop(0.35, `rgba(236, 244, 255, ${alpha})`);
+  grad.addColorStop(1, `rgba(255, 255, 255, ${alpha})`);
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.moveTo(0, 8 * scale);
+  ctx.bezierCurveTo(6 * scale, 2 * scale, 4.5 * scale, -6 * scale, 0, -11.5 * scale);
+  ctx.bezierCurveTo(-4.5 * scale, -6 * scale, -6 * scale, 2 * scale, 0, 8 * scale);
+  ctx.closePath();
+  ctx.fill();
+
+  // Sage calyx base
+  ctx.fillStyle = `rgba(98, 146, 138, ${alpha * 0.9})`;
+  ctx.beginPath();
+  ctx.moveTo(-3.2 * scale, 5.2 * scale);
+  ctx.quadraticCurveTo(0, 10.5 * scale, 3.2 * scale, 5.2 * scale);
+  ctx.quadraticCurveTo(0, 6.8 * scale, -3.2 * scale, 5.2 * scale);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+function drawLilyBloom(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  radius: number,
+  rotation: number,
+  alpha: number
+) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rotation);
+
+  // Soft icy lift shadow underneath bloom
+  ctx.fillStyle = `rgba(80, 132, 188, ${alpha * 0.2})`;
+  ctx.beginPath();
+  ctx.ellipse(1.5, 2.5, radius * 0.98, radius * 0.92, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  const drawPetal = (angle: number, isInner: boolean) => {
+    ctx.save();
+    ctx.rotate(angle);
+    const len = isInner ? radius * 0.98 : radius * 1.06;
+    const w = isInner ? radius * 0.34 : radius * 0.29;
+
+    const grad = ctx.createLinearGradient(0, 0, 0, -len);
+    if (isInner) {
+      grad.addColorStop(0, `rgba(218, 232, 236, ${alpha})`);
+      grad.addColorStop(0.28, `rgba(244, 248, 255, ${alpha})`);
+      grad.addColorStop(1, `rgba(255, 255, 255, ${alpha})`);
+    } else {
+      grad.addColorStop(0, `rgba(202, 222, 242, ${alpha * 0.98})`);
+      grad.addColorStop(0.32, `rgba(232, 242, 252, ${alpha})`);
+      grad.addColorStop(1, `rgba(252, 254, 255, ${alpha})`);
+    }
+
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.bezierCurveTo(w, -len * 0.28, w * 0.92, -len * 0.72, 0, -len);
+    ctx.bezierCurveTo(-w * 0.92, -len * 0.72, -w, -len * 0.28, 0, 0);
+    ctx.closePath();
+    ctx.fill();
+
+    // Subtle crisp icy edge
+    ctx.strokeStyle = `rgba(148, 184, 220, ${alpha * 0.42})`;
+    ctx.lineWidth = 0.65;
+    ctx.stroke();
+
+    // Delicate center petal vein
+    ctx.strokeStyle = `rgba(156, 192, 212, ${alpha * 0.38})`;
+    ctx.lineWidth = 0.55;
+    ctx.beginPath();
+    ctx.moveTo(0, -len * 0.08);
+    ctx.lineTo(0, -len * 0.78);
+    ctx.stroke();
+
+    ctx.restore();
+  };
+
+  // Outer 3 petals then inner 3 overlapping petals
+  for (let i = 0; i < 3; i += 1) {
+    drawPetal((i * Math.PI * 2) / 3, false);
+  }
+  for (let i = 0; i < 3; i += 1) {
+    drawPetal((i * Math.PI * 2) / 3 + Math.PI / 3, true);
+  }
+
+  // Soft pale-sage star throat
+  const throat = ctx.createRadialGradient(0, 0, 0, 0, 0, radius * 0.32);
+  throat.addColorStop(0, `rgba(154, 194, 168, ${alpha * 0.68})`);
+  throat.addColorStop(0.55, `rgba(214, 236, 222, ${alpha * 0.35})`);
+  throat.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  ctx.fillStyle = throat;
+  ctx.beginPath();
+  ctx.arc(0, 0, radius * 0.32, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Delicate curved stamens with warm golden-amber anthers
+  const stamenCount = 5;
+  for (let i = 0; i < stamenCount; i += 1) {
+    const a = (i * Math.PI * 2) / stamenCount + 0.35;
+    const len = radius * 0.44;
+    const ex = Math.cos(a) * len;
+    const ey = Math.sin(a) * len;
+    const cx = Math.cos(a + 0.25) * len * 0.52;
+    const cy = Math.sin(a + 0.25) * len * 0.52;
+
+    ctx.strokeStyle = `rgba(220, 232, 210, ${alpha * 0.92})`;
+    ctx.lineWidth = 0.7;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(cx, cy, ex, ey);
+    ctx.stroke();
+
+    ctx.save();
+    ctx.translate(ex, ey);
+    ctx.rotate(a + 0.6);
+    ctx.fillStyle = `rgba(208, 146, 52, ${alpha * 0.92})`;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 1.9, 0.9, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Pearl center pistil dot
+  ctx.fillStyle = `rgba(148, 184, 152, ${alpha * 0.9})`;
+  ctx.beginPath();
+  ctx.arc(0, 0, 1.35, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+function drawLilyStemAndBloom(
+  ctx: CanvasRenderingContext2D,
+  baseX: number,
+  baseY: number,
+  topX: number,
+  topY: number,
+  bend: number,
+  radius: number,
+  rotation: number,
+  sway: number,
+  alpha: number,
+  kind: 'bloom' | 'bud'
+) {
+  const sx = topX + sway;
+  const sy = topY;
+  const ctrlX = (baseX + sx) * 0.5 + bend;
+  const ctrlY = (baseY + sy) * 0.52;
+
+  ctx.save();
+  ctx.strokeStyle = `rgba(82, 130, 122, ${alpha * 0.84})`;
+  ctx.lineWidth = kind === 'bloom' ? 1.85 : 1.3;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(baseX, baseY);
+  ctx.quadraticCurveTo(ctrlX, ctrlY, sx, sy);
+  ctx.stroke();
+  ctx.restore();
+
+  if (kind === 'bloom') {
+    drawLilyBloom(ctx, sx, sy, radius, rotation + sway * 0.02, alpha);
+  } else {
+    drawLilyBud(ctx, sx, sy, rotation + sway * 0.03, radius / 14, alpha);
+  }
+}
+
+function drawBottomLilies(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  now: number,
+  prefersReduced: boolean
+) {
+  const t = prefersReduced ? 0 : now * 0.00095;
+  ctx.save();
+
+  // Left corner lily cluster
+  const lb = height + 4;
+  drawLilyLeaf(ctx, 26, lb, -1.08, 66, -12, 8.5, 0.82);
+  drawLilyLeaf(ctx, 42, lb, -0.58, 72, 14, 7.8, 0.78);
+  drawLilyLeaf(ctx, 18, lb, -1.42, 54, -6, 7.2, 0.76);
+  drawLilyStemAndBloom(
+    ctx,
+    38,
+    lb,
+    62,
+    height - 54,
+    -12,
+    18.5,
+    0.25,
+    Math.sin(t) * 2.2,
+    0.95,
+    'bloom'
+  );
+  drawLilyStemAndBloom(
+    ctx,
+    56,
+    lb,
+    98,
+    height - 32,
+    6,
+    13.5,
+    -0.38,
+    Math.sin(t + 1.4) * 1.7,
+    0.92,
+    'bloom'
+  );
+  drawLilyStemAndBloom(
+    ctx,
+    24,
+    lb,
+    28,
+    height - 72,
+    -6,
+    13.5,
+    -0.28,
+    Math.sin(t + 2.3) * 2.4,
+    0.9,
+    'bud'
+  );
+
+  // Right corner lily cluster (mirrored composition)
+  drawLilyLeaf(ctx, width - 28, lb, -2.06, 68, 12, 8.5, 0.82);
+  drawLilyLeaf(ctx, width - 46, lb, -2.56, 74, -14, 7.8, 0.78);
+  drawLilyLeaf(ctx, width - 18, lb, -1.72, 52, 6, 7.2, 0.76);
+  drawLilyStemAndBloom(
+    ctx,
+    width - 42,
+    lb,
+    width - 66,
+    height - 56,
+    12,
+    19,
+    -0.22,
+    Math.sin(t + 0.9) * 2.2,
+    0.95,
+    'bloom'
+  );
+  drawLilyStemAndBloom(
+    ctx,
+    width - 62,
+    lb,
+    width - 104,
+    height - 31,
+    -8,
+    13.5,
+    0.4,
+    Math.sin(t + 2.1) * 1.7,
+    0.92,
+    'bloom'
+  );
+  drawLilyStemAndBloom(
+    ctx,
+    width - 26,
+    lb,
+    width - 30,
+    height - 74,
+    7,
+    13.5,
+    0.26,
+    Math.sin(t + 3.1) * 2.4,
+    0.9,
+    'bud'
+  );
+
+  // Subtle low accent blooms along the inner edges on wider screens
+  if (width >= 640) {
+    const lx = width * 0.24;
+    drawLilyLeaf(ctx, lx - 6, lb, -0.78, 38, 6, 5.2, 0.7);
+    drawLilyLeaf(ctx, lx + 4, lb, -2.28, 34, -5, 4.8, 0.68);
+    drawLilyStemAndBloom(
+      ctx,
+      lx,
+      lb,
+      lx + 8,
+      height - 22,
+      -4,
+      12.5,
+      0.55,
+      Math.sin(t + 1.8) * 1.2,
+      0.88,
+      'bloom'
+    );
+    drawLilyStemAndBloom(
+      ctx,
+      lx - 10,
+      lb,
+      lx - 20,
+      height - 26,
+      -4,
+      10,
+      -0.42,
+      Math.sin(t + 2.6) * 1.4,
+      0.84,
+      'bud'
+    );
+
+    const rx = width * 0.76;
+    drawLilyLeaf(ctx, rx + 6, lb, -2.36, 38, -6, 5.2, 0.7);
+    drawLilyLeaf(ctx, rx - 4, lb, -0.86, 34, 5, 4.8, 0.68);
+    drawLilyStemAndBloom(
+      ctx,
+      rx,
+      lb,
+      rx - 8,
+      height - 22,
+      4,
+      12.5,
+      -0.5,
+      Math.sin(t + 0.5) * 1.2,
+      0.88,
+      'bloom'
+    );
+    drawLilyStemAndBloom(
+      ctx,
+      rx + 10,
+      lb,
+      rx + 20,
+      height - 26,
+      4,
+      10,
+      0.42,
+      Math.sin(t + 1.3) * 1.4,
+      0.84,
+      'bud'
+    );
+  }
+
+  ctx.restore();
+}
+
 export function WinterSkatersPreview() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -534,6 +930,10 @@ export function WinterSkatersPreview() {
       ctx.imageSmoothingEnabled = false;
 
       drawIceBackdropAndFrost(ctx, width, height, cracks);
+
+      ctx.imageSmoothingEnabled = true;
+      drawBottomLilies(ctx, width, height, now, prefersReduced);
+      ctx.imageSmoothingEnabled = false;
 
       if (!prefersReduced) {
         for (const s of skaters) {

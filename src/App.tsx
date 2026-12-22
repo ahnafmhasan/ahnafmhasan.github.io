@@ -280,7 +280,7 @@ function PortfolioShell() {
 
   return (
     <div className="relative min-h-[100dvh] w-full bg-[#F5F7FA] text-[#0F172A]">
-      {/* Stage 0: 4.5s Pixelated Classic Poké Ball Opening Intro */}
+      {/* Stage 0: 3.0s Pixelated Classic Poké Ball Opening Intro (1.5x speed) */}
       {showIntro && (
         <Stage0Intro
           onComplete={handleIntroComplete}
