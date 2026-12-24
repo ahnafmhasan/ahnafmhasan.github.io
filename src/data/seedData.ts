@@ -15,7 +15,7 @@ export const OWNER_EMAIL = 'ahnafhasan2006@gmail.com';
 export const CREDLY_PROFILE_URL = 'https://www.credly.com/users/ahnaf-mahmud-hasan';
 
 export const SOCIAL_LINKS = {
-  linkedin: 'https://www.linkedin.com/in/ahnaf-mahmud-hasan-a8289832a/',
+  linkedin: 'https://www.linkedin.com/in/ahnafmahmudhasan',
   credly: CREDLY_PROFILE_URL,
   behance: '',
   grabcad: '',

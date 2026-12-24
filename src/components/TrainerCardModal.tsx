@@ -335,7 +335,7 @@ export function TrainerCardModal({
               <div className="min-w-0">
                 <p className="text-[11px] text-[#64748B] font-medium">LinkedIn</p>
                 <p className="text-xs sm:text-sm font-medium text-[#0F2C8A] group-hover:text-[#0B33A6] group-hover:underline underline-offset-4 transition-colors truncate">
-                  linkedin.com/in/ahnaf-mahmud-hasan-a8289832a
+                  linkedin.com/in/ahnafmahmudhasan
                 </p>
               </div>
             </div>
