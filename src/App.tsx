@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { CloudinarySettingsModal } from './components/CloudinarySettingsModal';
+import { CvPreviewModal } from './components/CvPreviewModal';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { ProfileLinksModal } from './components/ProfileLinksModal';
 import { Stage0Intro } from './components/Stage0Intro';
@@ -77,6 +78,7 @@ function PortfolioShell() {
   });
 
   const [contactOpen, setContactOpen] = useState(false);
+  const [cvOpen, setCvOpen] = useState(false);
   const [cloudinaryModalOpen, setCloudinaryModalOpen] = useState(false);
   const [profileLinksModalOpen, setProfileLinksModalOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -298,6 +300,7 @@ function PortfolioShell() {
           onOpenHub={handleOpenHub}
           onOpenDeck={handleOpenDeck}
           onOpenContact={() => setContactOpen(true)}
+          onOpenCv={() => setCvOpen(true)}
           onOpenCloudinarySettings={() => setCloudinaryModalOpen(true)}
           onOpenProfileLinks={() => setProfileLinksModalOpen(true)}
           onNotify={notify}
@@ -525,6 +528,9 @@ function PortfolioShell() {
         onClose={() => setProfileLinksModalOpen(false)}
         onNotify={notify}
       />
+
+      {/* Print-ready A4 CV Preview Modal */}
+      <CvPreviewModal open={cvOpen} onClose={() => setCvOpen(false)} />
 
       {/* Clean Bottom-Center Toast Notification */}
       {toastMessage && (

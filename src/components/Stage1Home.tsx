@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   Award,
+  FileText,
   Link2,
   Linkedin,
   LogOut,
@@ -27,6 +28,7 @@ interface Stage1HomeProps {
   onOpenHub: (hubId: HubId) => void;
   onOpenDeck: (deckId: DeckId) => void;
   onOpenContact: () => void;
+  onOpenCv: () => void;
   onOpenCloudinarySettings: () => void;
   onOpenProfileLinks: () => void;
   onNotify: (message: string) => void;
@@ -91,6 +93,7 @@ export function Stage1Home({
   onOpenHub,
   onOpenDeck,
   onOpenContact,
+  onOpenCv,
   onOpenCloudinarySettings,
   onOpenProfileLinks,
   onNotify,
@@ -239,6 +242,17 @@ export function Stage1Home({
                     >
                       <RotateCcw className="w-4 h-4 opacity-80" />
                       <span>Replay Opening Intro</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        onOpenCv();
+                      }}
+                      className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-none text-xs font-medium text-[#334155] hover:text-[#0B33A6] hover:bg-[#EEF3FC] transition-colors cursor-pointer"
+                    >
+                      <FileText className="w-4 h-4 opacity-80" />
+                      <span>View / Print CV (A4 PDF)</span>
                     </button>
 
                     {isOwner && (

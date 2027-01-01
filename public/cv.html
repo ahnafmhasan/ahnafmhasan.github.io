@@ -765,5 +765,11 @@
         </footer>
       </article>
     </main>
+    <script>
+      if (new URLSearchParams(window.location.search).get('embed') === '1') {
+        const bar = document.querySelector('.toolbar');
+        if (bar) bar.style.display = 'none';
+      }
+    </script>
   </body>
 </html>
